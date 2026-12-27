@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Show versions
+        run: |
+          rustc --version
+          cargo --version
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Build
+        run: cargo build --locked --release
+
+      - name: Smoke test the binary on local fixtures
+        run: |
+          ./target/release/link-preview fixtures/full.html
+          ./target/release/link-preview --json fixtures/full.html > report.json
+          grep -q '"og:title"' report.json
+          if ./target/release/link-preview fixtures/missing.html; then
+            echo "expected a non-zero exit for a missing file" >&2
+            exit 1
+          fi
+
+  msrv:
+    name: Test on Rust 1.85
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.85.1
+
+      - name: Test
+        run: cargo test --locked
