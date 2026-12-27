@@ -2,12 +2,14 @@
 //! description, canonical URL, Open Graph and Twitter card tags, the share preview most apps build
 //! from them, and anything missing. It never runs the page's JavaScript.
 
+mod cli;
 mod decode;
 mod entities;
 mod extract;
 mod fetch;
 mod report;
 
+pub use cli::{run, EXIT_OK, EXIT_UNREADABLE, EXIT_USAGE, VERSION};
 pub use decode::{decode_entities, Context};
 pub use extract::{charset_of, clean_text, extract, Page, Tag};
 pub use fetch::{
