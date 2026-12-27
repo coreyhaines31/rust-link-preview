@@ -4,5 +4,7 @@
 
 mod decode;
 mod entities;
+mod extract;
 
 pub use decode::{decode_entities, Context};
+pub use extract::{charset_of, clean_text, extract, Page, Tag};
